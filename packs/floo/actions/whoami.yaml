@@ -1,0 +1,25 @@
+schema_version: 1
+id: floo.whoami
+title: Show the signed-in Floo account
+kind: exec
+risk: low
+description: Show which Floo account the runner's `floo` CLI is signed in as.
+side_effects:
+  - One API call.
+  - Read-only.
+args: []
+execution:
+  command:
+    binary: floo
+    argv:
+      - "auth"
+      - "whoami"
+      - "--json"
+  timeout: 15s
+output:
+  parser: json
+  max_stdout_bytes: 8192
+  max_stderr_bytes: 8192
+examples:
+  - title: Who am I?
+    args: {}

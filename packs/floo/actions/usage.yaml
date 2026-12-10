@@ -1,0 +1,40 @@
+schema_version: 1
+id: floo.usage
+title: Show Floo billing usage
+kind: exec
+risk: medium
+description: >-
+  Show Floo usage, spend cap, per-app totals, and recorded cost lines for
+  one period. This exposes the organization's spend figures.
+side_effects:
+  - One API call.
+  - Read-only, but exposes billing and spend data.
+search_terms:
+  - what are we spending
+  - spend cap
+  - cost breakdown
+args:
+  - name: period
+    type: string
+    required: false
+    default: "current_month"
+    description: Time period to show compute costs for.
+    validation:
+      enum: ["current_month", "last_month", "last_7d"]
+execution:
+  command:
+    binary: floo
+    argv:
+      - "billing"
+      - "usage"
+      - "--period"
+      - "{{ args.period }}"
+      - "--json"
+  timeout: 30s
+output:
+  parser: json
+  max_stdout_bytes: 524288
+  max_stderr_bytes: 8192
+examples:
+  - title: Current month usage
+    args: {}

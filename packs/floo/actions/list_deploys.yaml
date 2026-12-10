@@ -1,0 +1,48 @@
+schema_version: 1
+id: floo.list_deploys
+title: List deploys for a Floo app
+kind: exec
+risk: low
+description: List one Floo app's deploy history, newest first, without build logs.
+side_effects:
+  - One API call.
+  - Read-only.
+search_terms:
+  - deploy failed
+  - is it live
+  - what shipped
+args:
+  - name: app
+    type: string
+    required: true
+    description: App name or ID, as returned by floo.list_apps.
+    validation:
+      pattern: "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$"
+      max_length: 128
+  - name: limit
+    type: integer
+    required: false
+    default: 20
+    description: Maximum deploy rows to return.
+    validation:
+      min: 1
+      max: 100
+execution:
+  command:
+    binary: floo
+    argv:
+      - "deploys"
+      - "--app"
+      - "{{ args.app }}"
+      - "--limit"
+      - "{{ args.limit }}"
+      - "--json"
+  timeout: 30s
+output:
+  parser: json
+  max_stdout_bytes: 524288
+  max_stderr_bytes: 8192
+examples:
+  - title: Recent deploys
+    args:
+      app: "my-app"

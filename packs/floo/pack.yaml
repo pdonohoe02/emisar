@@ -1,0 +1,44 @@
+schema_version: 1
+
+id: floo
+name: Floo app operations
+version: 0.1.0
+description: >-
+  Read-only Floo introspection: the signed-in account, apps, deploy
+  history, runtime logs, and billing usage for web apps running on Floo
+  (hosting, Postgres, auth, scheduled jobs, and storage). Authenticates
+  via the runner host's `floo` CLI sign-in.
+vendor: emisar
+homepage: https://emisar.dev/packs/floo
+
+requires:
+  os:
+    - linux
+  binaries:
+    - floo
+
+# No detect block: Floo is a hosted platform reached remotely through its
+# CLI, so nothing on a runner host is deliberate evidence that it operates
+# a Floo deployment.
+
+setup:
+  summary: >-
+    Actions use the `floo` CLI on the runner host. Install it with
+    `curl -fsSL https://getfloo.com/install.sh | bash`, then sign the
+    runner user in once with `floo auth login --api-key <key>` (or the
+    browser device flow, `floo auth login`). The CLI stores the credential
+    in the runner user's home directory; no credential is passed as an
+    action argument.
+  notes:
+    - "Create a read-scope API key under API keys at [app.getfloo.com/settings](https://app.getfloo.com/settings). A read key covers every action in this pack; none of them mutate apps, deploys, or billing."
+    - "App arguments are the app name or ID that `floo.list_apps` returns."
+    - "Runtime logs are raw application output and can contain personal or sensitive data, so `floo.logs` is rated medium. Billing usage exposes spend figures, so `floo.usage` is also medium."
+    - "Deploys, rollbacks, env changes, and other mutations are separate trust surfaces this pack does not touch."
+  verify: floo.whoami
+
+actions:
+  - actions/whoami.yaml
+  - actions/list_apps.yaml
+  - actions/list_deploys.yaml
+  - actions/logs.yaml
+  - actions/usage.yaml

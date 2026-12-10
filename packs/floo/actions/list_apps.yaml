@@ -1,0 +1,35 @@
+schema_version: 1
+id: floo.list_apps
+title: List Floo apps
+kind: exec
+risk: low
+description: List the Floo apps the signed-in account can read, with the names and IDs the other actions need.
+side_effects:
+  - One API call.
+  - Read-only.
+args:
+  - name: limit
+    type: integer
+    required: false
+    default: 50
+    description: Maximum apps to return (one page).
+    validation:
+      min: 1
+      max: 50
+execution:
+  command:
+    binary: floo
+    argv:
+      - "apps"
+      - "list"
+      - "--per-page"
+      - "{{ args.limit }}"
+      - "--json"
+  timeout: 30s
+output:
+  parser: json
+  max_stdout_bytes: 524288
+  max_stderr_bytes: 8192
+examples:
+  - title: Apps
+    args: {}
